@@ -132,18 +132,50 @@ function render(){
  });
  if(!memories.length)$("memory").textContent="No memories saved yet.";
 }
-
-function send(){
+async function send(){
  const input=$("input");
  const value=input.value.trim();
  if(!value)return;
- messages.push({role:"user",text:value});
- messages.push({
-  role:"jarvis",
-  text:"My interface is working, but my AI brain has not been connected yet. That is our next development step."
- });
+
  input.value="";
- saveData();render();
+ messages.push({role:"user",text:value});
+ saveData();
+ render();
+
+ const loading={role:"jarvis",text:"JARVIS is thinking..."};
+ messages.push(loading);
+ render();
+
+ try{
+  const response=await fetch(
+   "https://jarvis-brain.porlandic8.workers.dev/api/chat",
+   {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+     message:value,
+     history:messages
+      .filter(m=>m!==loading)
+      .slice(-13),
+     memories:memories
+    })
+   }
+  );
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.details || data.error || "AI request failed");
+  }
+
+  loading.text=data.reply;
+
+ }catch(error){
+  loading.text="I encountered an error: "+error.message;
+ }
+
+ saveData();
+ render();
 }
 
 $("send").onclick=send;
