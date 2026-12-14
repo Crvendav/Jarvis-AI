@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#070d17;color:#eaf5ff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px;text-align:center;
+ border-bottom:1px solid #17415c;
+}
+.logo{
+ font-size:30px;letter-spacing:7px;
+ color:#50d9ff;text-shadow:0 0 15px #008cff;
+}
+.status{color:#4de5a0;font-size:12px;margin-top:8px}
+main{max-width:800px;margin:auto;padding:20px}
+.panel{
+ background:#101d2c;border:1px solid #1b3c54;
+ border-radius:14px;padding:18px;margin-bottom:18px;
+}
+h3{color:#50d9ff;font-size:13px;letter-spacing:2px}
+#messages{
+ height:45vh;min-height:280px;overflow-y:auto;
+ display:flex;flex-direction:column;gap:12px;
+}
+.message{
+ padding:12px 15px;border-radius:12px;
+ max-width:90%;white-space:pre-wrap;line-height:1.5;
+}
+.user{align-self:flex-end;background:#124a72}
+.jarvis{align-self:flex-start;background:#1b3045}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{
+ min-width:0;flex:1;background:#091522;
+ color:white;border:1px solid #28516c;
+ border-radius:9px;padding:14px;font-size:15px;
+}
+button{
+ background:#0874a8;color:white;border:0;
+ border-radius:9px;padding:13px;cursor:pointer;
+}
+#send{min-width:75px}
+.memory-item{
+ display:flex;justify-content:space-between;
+ padding:8px 0;border-bottom:1px solid #263d50;
+ font-size:14px;gap:10px;
+}
+.memory-item button{padding:5px 10px}
+small{color:#7895aa}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">J.A.R.V.I.S.</div>
+ <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+ <section class="panel" style="text-align:center">
+  <h3>PERSONAL AI SYSTEM</h3>
+  <div style="font-size:55px;color:#50d9ff;margin:15px">◉</div>
+  <h2>Good day. I am JARVIS.</h2>
+  <small>Your personal intelligent assistant.</small>
+ </section>
+
+ <section class="panel">
+  <h3>CONVERSATION</h3>
+  <div id="messages">
+   <div class="message jarvis">
+Hello. I am JARVIS. My interface is operational.
+I am waiting for my AI brain to be connected.
+   </div>
+  </div>
+  <div class="controls">
+   <input id="input" placeholder="Talk to JARVIS...">
+   <button id="send">SEND</button>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h3>MY MEMORY</h3>
+  <div id="memory"></div>
+  <div class="controls">
+   <input id="memoryInput" placeholder="Teach me something...">
+   <button id="save">SAVE</button>
+  </div>
+ </section>
+ <footer><small>JARVIS AI • VERSION 0.1</small></footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let messages=JSON.parse(localStorage.getItem("j_messages")||"[]");
+let memories=JSON.parse(localStorage.getItem("j_memory")||"[]");
+
+function saveData(){
+ localStorage.setItem("j_messages",JSON.stringify(messages));
+ localStorage.setItem("j_memory",JSON.stringify(memories));
+}
+
+function render(){
+ $("messages").innerHTML="";
+ messages.forEach(m=>{
+  const d=document.createElement("div");
+  d.className="message "+m.role;
+  d.textContent=m.text;
+  $("messages").appendChild(d);
+ });
+ $("messages").scrollTop=$("messages").scrollHeight;
+
+ $("memory").innerHTML="";
+ memories.forEach((m,i)=>{
+  const row=document.createElement("div");
+  row.className="memory-item";
+  const span=document.createElement("span");
+  span.textContent=m;
+  const btn=document.createElement("button");
+  btn.textContent="×";
+  btn.onclick=()=>{
+   memories.splice(i,1);saveData();render();
+  };
+  row.append(span,btn);
+  $("memory").appendChild(row);
+ });
+ if(!memories.length)$("memory").textContent="No memories saved yet.";
+}
+
+function send(){
+ const input=$("input");
+ const value=input.value.trim();
+ if(!value)return;
+ messages.push({role:"user",text:value});
+ messages.push({
+  role:"jarvis",
+  text:"My interface is working, but my AI brain has not been connected yet. That is our next development step."
+ });
+ input.value="";
+ saveData();render();
+}
+
+$("send").onclick=send;
+$("input").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+$("save").onclick=()=>{
+ const value=$("memoryInput").value.trim();
+ if(!value)return;
+ memories.push(value);
+ $("memoryInput").value="";
+ saveData();render();
+};
+$("memoryInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")$("save").click();
+});
+render();
+</script>
+</body>
+</html>
